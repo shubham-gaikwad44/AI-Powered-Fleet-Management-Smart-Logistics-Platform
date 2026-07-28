@@ -5,19 +5,41 @@ from sqlalchemy.orm import Session
 
 from db.session import sync_engine
 from db.models import (
-    Base, Vehicle, VehicleStatus, VehicleType, FuelType,
+    Base, User, UserRole, Vehicle, VehicleStatus, VehicleType, FuelType,
     Driver, DriverStatus, Order, OrderStatus,
     Route, RouteStatus, Telemetry, MaintenanceRecord,
     Prediction, AgentRun
 )
+from core.security import get_password_hash
 from api.logging_config import logger
 
 
 def seed_database(session: Session):
     """
-    Populates database with realistic production seed data across all 8 tables.
+    Populates database with realistic production seed data across all tables.
     """
     logger.info("starting_database_seeding")
+
+    # 0. Seed Users
+    admin_user = User(
+        id=str(uuid.uuid4()),
+        email="admin@fleet-ai.com",
+        hashed_password=get_password_hash("AdminPass123!"),
+        full_name="System Administrator",
+        role=UserRole.ADMIN.value,
+        is_active=True
+    )
+    dispatcher_user = User(
+        id=str(uuid.uuid4()),
+        email="dispatcher@fleet-ai.com",
+        hashed_password=get_password_hash("DispatchPass123!"),
+        full_name="Lead Dispatcher",
+        role=UserRole.DISPATCHER.value,
+        is_active=True
+    )
+    session.add_all([admin_user, dispatcher_user])
+    session.flush()
+
 
     # 1. Vehicles (All 7 categories)
     vehicles_data = [
@@ -186,7 +208,9 @@ if __name__ == "__main__":
         logger.warning("postgres_unavailable_falling_back_to_sqlite", error=str(e))
         from sqlalchemy import create_engine
         fallback_engine = create_engine("sqlite:///fleet_dev.db")
+        Base.metadata.drop_all(bind=fallback_engine)
         Base.metadata.create_all(bind=fallback_engine)
         with Session(fallback_engine) as session:
             seed_database(session)
+
 

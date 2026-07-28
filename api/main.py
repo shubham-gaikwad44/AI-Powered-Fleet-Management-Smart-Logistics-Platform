@@ -7,7 +7,7 @@ from celery import Celery
 
 from api.config import settings
 from api.logging_config import setup_logging, logger
-from api.routers import health
+from api.routers import health, auth
 
 # Celery Application Instance Definition
 celery_app = Celery(
@@ -72,6 +72,7 @@ async def add_process_time_header(request: Request, call_next):
 
 # Include Routers
 app.include_router(health.router)
+app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(health.router, prefix=settings.API_V1_STR)
 
 

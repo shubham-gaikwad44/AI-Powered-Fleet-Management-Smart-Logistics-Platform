@@ -1,4 +1,5 @@
 from db.base import Base
+from db.models.user import User, UserRole
 from db.models.vehicle import Vehicle, VehicleStatus, VehicleType, FuelType
 from db.models.driver import Driver, DriverStatus
 from db.models.order import Order, OrderStatus
@@ -10,6 +11,8 @@ from db.models.agent_run import AgentRun
 
 __all__ = [
     "Base",
+    "User",
+    "UserRole",
     "Vehicle",
     "VehicleStatus",
     "VehicleType",
@@ -25,3 +28,4 @@ __all__ = [
     "Prediction",
     "AgentRun",
 ]
+
