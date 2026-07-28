@@ -1,0 +1,52 @@
+# Core Backend Framework
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.4
+pydantic-settings>=2.2.1
+
+# Database & Cache
+sqlalchemy[asyncio]>=2.0.28
+asyncpg>=0.29.0
+psycopg2-binary>=2.9.9
+geoalchemy2>=0.14.7
+redis>=5.0.3
+celery>=5.3.6
+
+# Utilities & Logging
+structlog>=24.1.0
+httpx>=0.27.0
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.9
+
+# Machine Learning & Explainability
+lightgbm>=4.3.0
+xgboost>=2.0.3
+catboost>=1.2.3
+scikit-learn>=1.4.1.post1
+shap>=0.45.0
+mlflow>=2.11.1
+prefect>=2.16.4
+
+# Optimization & Geospatial
+ortools>=9.9.3963
+networkx>=3.2.1
+osmnx>=1.9.1
+geopandas>=0.14.3
+
+# AI Agents & RAG
+langgraph>=0.0.30
+langchain>=0.1.12
+chromadb>=0.4.24
+sentence-transformers>=2.5.1
+
+# Dashboard
+streamlit>=1.32.2
+plotly>=5.19.0
+pydeck>=0.8.0
+
+# Development & Testing
+pytest>=8.1.1
+pytest-asyncio>=0.23.6
+pytest-cov>=4.1.0
+ruff>=0.3.3
