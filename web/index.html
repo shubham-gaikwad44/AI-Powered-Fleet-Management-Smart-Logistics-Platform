@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleetAI — Enterprise Fleet Intelligence Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & JS for Live Vehicle Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Design System Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <a href="#" class="nav-brand">
+      <div class="brand-dot"></div>
+      <span>FleetAI</span>
+    </a>
+
+    <ul class="nav-menu">
+      <li><a href="#overview" class="nav-link active">Overview</a></li>
+      <li><a href="#vehicles" class="nav-link">Vehicles</a></li>
+      <li><a href="#vrptw" class="nav-link">Route Optimizer</a></li>
+      <li><a href="#predictive" class="nav-link">AI Studio</a></li>
+      <li><a href="#copilot" class="nav-link">AI Copilot</a></li>
+      <li><a href="#rag" class="nav-link">Knowledge Base</a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <span class="badge-status">
+        ● 100% System Operational
+      </span>
+      <button class="btn-icon" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
+        🌙
+      </button>
+      <button class="btn-icon" title="Notifications">
+        🔔
+      </button>
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.85rem;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: #0F172A; color: #FFF; display: flex; align-items: center; justify-content: center;">FM</div>
+        <span>Ops Command</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="app-container">
+
+    <!-- Editorial Hero Banner -->
+    <header class="hero-section" id="overview">
+      <div class="hero-content">
+        <span class="hero-tag">Enterprise Fleet Intelligence Platform</span>
+        <h1 class="hero-headline">AI-Powered Fleet Management — Built for Intelligent Logistics</h1>
+        <p class="hero-subtitle">
+          Optimize multi-vehicle routes with Google OR-Tools, predict breakdown risks, automate dispatching via LangGraph AI agents, and query grounded SOP knowledge bases in real time.
+        </p>
+        <div class="hero-ctas">
+          <button class="btn-primary" onclick="scrollToSection('map-sec')">
+            <span>Launch Fleet Map</span>
+            <span>→</span>
+          </button>
+          <button class="btn-secondary" onclick="scrollToSection('copilot')">
+            <span>Explore AI Copilot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vector SVG Fleet Illustration (Connected Electric Semi Trucks & Highway Vectors) -->
+      <div class="hero-visual">
+        <svg class="hero-svg-canvas" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background Grid & Route Waves -->
+          <path d="M 40 220 Q 180 140 320 200 T 460 160" stroke="#10B981" stroke-width="3" stroke-dasharray="6 6" opacity="0.8"/>
+          <path d="M 20 160 Q 140 240 280 180 T 440 220" stroke="#3B82F6" stroke-width="2" opacity="0.5"/>
+
+          <!-- Connected Route Nodes -->
+          <circle cx="180" cy="140" r="6" fill="#10B981"/>
+          <circle cx="320" cy="200" r="6" fill="#10B981"/>
+          <circle cx="280" cy="180" r="6" fill="#3B82F6"/>
+
+          <!-- Semi-Truck Silhouette Vector 1 -->
+          <g transform="translate(140, 110) scale(0.7)">
+            <rect x="0" y="10" width="60" height="24" rx="4" fill="#0F172A"/>
+            <path d="M 60 18 L 78 18 L 86 34 L 0 34 Z" fill="#10B981"/>
+            <circle cx="18" cy="34" r="7" fill="#64748B"/>
+            <circle cx="46" cy="34" r="7" fill="#64748B"/>
+            <circle cx="74" cy="34" r="7" fill="#64748B"/>
+          </g>
+
+          <!-- Delivery Van Silhouette Vector 2 -->
+          <g transform="translate(290, 170) scale(0.65)">
+            <rect x="0" y="10" width="50" height="22" rx="4" fill="#3B82F6"/>
+            <circle cx="14" cy="32" r="6" fill="#64748B"/>
+            <circle cx="38" cy="32" r="6" fill="#64748B"/>
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Top Metric Cards (KPI Matrix) -->
+    <section style="margin-bottom: 40px;">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">Fleet Performance Metrics</h2>
+          <p class="section-subtitle">Real-time operational KPI breakdown across active vehicles and deliveries.</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Active Fleet</span>
+            <div class="kpi-icon-wrapper">🚚</div>
+          </div>
+          <div class="kpi-value-saas" id="kpi-active-fleet">142 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ 160</span></div>
+          <div class="kpi-trend-saas pos">↑ 92.5% Utilization</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Today's Deliveries</span>
+            <div class="kpi-icon-wrapper">📦</div>
+          </div>
+          <div class="kpi-value-saas" id="kpi-deliveries">1,284</div>
+          <div class="kpi-trend-saas pos">↑ 98.4% On-Time Rate</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">ETA Accuracy (R²)</span>
+            <div class="kpi-icon-wrapper">🎯</div>
+          </div>
+          <div class="kpi-value-saas" id="kpi-eta-r2">95.4%</div>
+          <div class="kpi-trend-saas pos">↑ GradientBoosting ML</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Fuel Saved (L)</span>
+            <div class="kpi-icon-wrapper">⛽</div>
+          </div>
+          <div class="kpi-value-saas" id="kpi-fuel-saved">1,420 L</div>
+          <div class="kpi-trend-saas pos">↑ $2,059 Cost Savings</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Maintenance Alerts</span>
+            <div class="kpi-icon-wrapper">🛠️</div>
+          </div>
+          <div class="kpi-value-saas" id="kpi-maint-alerts">3</div>
+          <div class="kpi-trend-saas neg">⚠️ Action Recommended</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Fleet Revenue</span>
+            <div class="kpi-icon-wrapper">📈</div>
+          </div>
+          <div class="kpi-value-saas">$184,200</div>
+          <div class="kpi-trend-saas pos">↑ +14.2% vs last month</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Carbon Reduction</span>
+            <div class="kpi-icon-wrapper">🌿</div>
+          </div>
+          <div class="kpi-value-saas">3.8 Tons</div>
+          <div class="kpi-trend-saas pos">↓ -12.4% CO₂ Emissions</div>
+        </div>
+
+        <div class="kpi-card-saas">
+          <div class="kpi-header">
+            <span class="kpi-label">Active Routes</span>
+            <div class="kpi-icon-wrapper">🗺️</div>
+          </div>
+          <div class="kpi-value-saas">28 Routes</div>
+          <div class="kpi-trend-saas pos">● OR-Tools VRPTW Active</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Fleet Operations Map & Detail Drawer -->
+    <section class="map-operations-grid" id="map-sec">
+      <div class="map-card-wrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; color: var(--primary);">Live Positioning & Vehicle Tracking</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Real-time GPS telemetry feed & active delivery routes.</p>
+          </div>
+          <span class="badge-status">● Live Stream</span>
+        </div>
+        <div id="leaflet-map"></div>
+      </div>
+
+      <!-- Vehicle Detail Drawer Card -->
+      <div class="vehicle-drawer-card" id="vehicle-drawer">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-truck-title" id="drawer-vehicle-id">TRK-101 (Medium Truck)</div>
+            <p style="font-size: 0.8rem; color: var(--text-muted);" id="drawer-plate">Plate: TRK-2024-101 | Driver: Alex Rivera</p>
+          </div>
+          <span class="drawer-badge" id="drawer-status">IN_TRANSIT</span>
+        </div>
+
+        <div class="drawer-metrics-grid">
+          <div class="drawer-metric-item">
+            <div class="drawer-metric-label">Current Speed</div>
+            <div class="drawer-metric-val" id="drawer-speed">62 km/h</div>
+          </div>
+          <div class="drawer-metric-item">
+            <div class="drawer-metric-label">Fuel Level</div>
+            <div class="drawer-metric-val" id="drawer-fuel">84% (Diesel)</div>
+          </div>
+          <div class="drawer-metric-item">
+            <div class="drawer-metric-label">Engine Temperature</div>
+            <div class="drawer-metric-val" id="drawer-temp">94°C (Normal)</div>
+          </div>
+          <div class="drawer-metric-item">
+            <div class="drawer-metric-label">Maintenance Score</div>
+            <div class="drawer-metric-val" id="drawer-health">98 / 100</div>
+          </div>
+        </div>
+
+        <div style="background-color: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 6px;">🤖 AI Dispatch Recommendation</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted);" id="drawer-ai-rec">
+            Route optimal via I-101 North. Estimated arrival at San Jose Hub in 42 minutes with zero delays.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ChatGPT-Style AI Copilot Interface -->
+    <section class="copilot-section" id="copilot">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">🤖 Fleet AI Copilot & Grounded RAG Assistant</h2>
+          <p class="section-subtitle">Ask questions about dispatch ETAs, breakdown SOPs, VRPTW route optimization, or safety regulations.</p>
+        </div>
+      </div>
+
+      <div class="chat-messages-box" id="chat-messages">
+        <!-- AI Initial Welcome Bubble -->
+        <div class="chat-bubble ai">
+          <div class="chat-avatar ai">AI</div>
+          <div class="chat-content">
+            Hello! I am your <b>Fleet AI Operations Assistant</b>. How can I assist you with dispatch ETAs, engine overheating SOPs, or Google OR-Tools route optimizations today?
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-pills-row">
+        <div class="pill-item" onclick="sendPromptPill('What is the SOP protocol if engine temperature exceeds 105°C?')">🛠️ Engine Overheating SOP</div>
+        <div class="pill-item" onclick="sendPromptPill('Calculate ETA and fuel consumption for Heavy Truck from San Francisco to Oakland')">🚚 SF to Oakland ETA & Fuel</div>
+        <div class="pill-item" onclick="sendPromptPill('Optimize delivery routes for 2 container trucks and 4 delivery orders')">🎯 VRPTW Route Optimization</div>
+        <div class="pill-item" onclick="sendPromptPill('What is the active fleet status and utilization rate today?')">📊 Active Fleet Status</div>
+      </div>
+
+      <div class="chat-input-bar" style="margin-top: 16px;">
+        <input type="text" class="chat-input-field" id="chat-input" placeholder="Type your fleet operations query..." onkeypress="handleChatKeyPress(event)">
+        <button class="btn-primary" onclick="submitUserChat()">
+          <span>Send Query</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VRPTW Route Optimization Studio -->
+    <section class="table-card-wrapper" id="vrptw">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">🎯 Google OR-Tools VRPTW Route Optimization Studio</h2>
+          <p class="section-subtitle">Multi-vehicle capacity & customer time-windows constraint solver.</p>
+        </div>
+        <button class="btn-primary" onclick="triggerVRPTWSolve()">⚡ Execute VRPTW Solver</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">OPTIMIZED DISTANCE</span>
+          <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);" id="opt-val-dist">48.2 km</div>
+          <span style="font-size: 0.8rem; color: var(--success); font-weight: 600;" id="opt-val-dist-saved">-14.2% Saved</span>
+        </div>
+
+        <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ESTIMATED FUEL SAVED</span>
+          <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);" id="opt-val-fuel">14.8 Liters</div>
+          <span style="font-size: 0.8rem; color: var(--success); font-weight: 600;" id="opt-val-cost">$21.46 USD Saved</span>
+        </div>
+
+        <div style="background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">CO₂ EMISSIONS REDUCTION</span>
+          <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);" id="opt-val-co2">39.66 kg</div>
+          <span style="font-size: 0.8rem; color: var(--accent); font-weight: 600;">Guided Local Search</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Predictive AI Studio -->
+    <section class="table-card-wrapper" id="predictive">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">🤖 Predictive Machine Learning Inference Studio</h2>
+          <p class="section-subtitle">Real-time inference models trained on HistGradientBoosting & RandomForest estimators.</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+        <div style="background-color: var(--bg-main); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 8px;">⏱️ ETA & Duration Model</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Predicts route travel time based on distance, traffic, weather, and vehicle specs.</p>
+          <button class="btn-secondary" style="width: 100%;" onclick="runETAModelDemo()">Test ETA Inference</button>
+        </div>
+
+        <div style="background-color: var(--bg-main); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 8px;">⛽ Fuel Consumption Model</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Estimates diesel/gasoline consumption and cost per load weight.</p>
+          <button class="btn-secondary" style="width: 100%;" onclick="runFuelModelDemo()">Test Fuel Inference</button>
+        </div>
+
+        <div style="background-color: var(--bg-main); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <h4 style="font-size: 1rem; color: var(--primary); margin-bottom: 8px;">🛠️ Predictive Maintenance Risk</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">Calculates vehicle breakdown failure risk score and component health urgency.</p>
+          <button class="btn-secondary" style="width: 100%;" onclick="runMaintModelDemo()">Test Risk Inference</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enterprise Fleet Table -->
+    <section class="table-card-wrapper" id="vehicles">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">🚚 Active Fleet Vehicles & Telemetry Directory</h2>
+          <p class="section-subtitle">Real-time status, driver assignment, speed, and health indicators.</p>
+        </div>
+        <input type="text" class="chat-input-field" placeholder="Search vehicle ID or driver..." style="max-width: 280px;" onkeyup="filterFleetTable(this.value)">
+      </div>
+
+      <table class="saas-table">
+        <thead>
+          <tr>
+            <th>Vehicle ID</th>
+            <th>Type</th>
+            <th>Driver</th>
+            <th>Speed</th>
+            <th>Fuel / Battery</th>
+            <th>Status</th>
+            <th>Health Score</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="fleet-table-body">
+          <tr>
+            <td><b>TRK-101</b></td>
+            <td>Heavy Truck</td>
+            <td>Alex Rivera</td>
+            <td>62 km/h</td>
+            <td>84% (Diesel)</td>
+            <td><span class="badge-status">IN_TRANSIT</span></td>
+            <td><b>98 / 100</b></td>
+            <td><button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="selectVehicleInDrawer('TRK-101')">View Drawer</button></td>
+          </tr>
+          <tr>
+            <td><b>VAN-204</b></td>
+            <td>Small Van</td>
+            <td>Carlos Gomez</td>
+            <td>35 km/h</td>
+            <td>42% (Gasoline)</td>
+            <td><span class="badge-status" style="background: #FFF8E1; color: #F9A825;">MAINTENANCE</span></td>
+            <td><b style="color: var(--danger);">72 / 100</b></td>
+            <td><button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="selectVehicleInDrawer('VAN-204')">View Drawer</button></td>
+          </tr>
+          <tr>
+            <td><b>SEMI-305</b></td>
+            <td>Container Truck</td>
+            <td>David Miller</td>
+            <td>50 km/h</td>
+            <td>91% (Diesel)</td>
+            <td><span class="badge-status">IN_TRANSIT</span></td>
+            <td><b>95 / 100</b></td>
+            <td><button class="btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="selectVehicleInDrawer('SEMI-305')">View Drawer</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- RAG Knowledge Base SOP Explorer -->
+    <section class="table-card-wrapper" id="rag">
+      <div class="section-title-wrapper">
+        <div>
+          <h2 class="section-title">📚 Grounded RAG Knowledge Base Explorer</h2>
+          <p class="section-subtitle">Indexed operational SOP documents and regulatory manuals.</p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;" id="rag-docs-grid">
+        <div style="background-color: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <div style="font-weight: 700; color: var(--accent); font-size: 0.8rem;">[DOC-SOP-01] Cold Chain Logistics</div>
+          <h4 style="font-size: 0.95rem; color: var(--primary); margin: 4px 0;">Cold Chain Temperature SOP</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Refrigerated cargo limits (-18°C to -22°C) and emergency auxiliary cooling protocols.</p>
+        </div>
+
+        <div style="background-color: var(--bg-main); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+          <div style="font-weight: 700; color: var(--accent); font-size: 0.8rem;">[DOC-SOP-02] Maintenance</div>
+          <h4 style="font-size: 0.95rem; color: var(--primary); margin: 4px 0;">Engine Overheating Emergency SOP</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Immediate pull-over steps when coolant temperature exceeds 105°C.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      FleetAI Operations Platform &copy; 2026. Production Enterprise SaaS Logistics Engine.
+    </footer>
+
+  </div>
+
+  <!-- Application Logic JS -->
+  <script src="app.js"></script>
+</body>
+</html>
