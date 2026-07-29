@@ -18,6 +18,7 @@ from api.routers import (
     maintenance,
     ml,
     optimization,
+    agents,
 )
 from ml.service import ml_service
 
@@ -93,6 +94,7 @@ app.include_router(telemetry.router, prefix=settings.API_V1_STR)
 app.include_router(maintenance.router, prefix=settings.API_V1_STR)
 app.include_router(ml.router, prefix=settings.API_V1_STR)
 app.include_router(optimization.router, prefix=settings.API_V1_STR)
+app.include_router(agents.router, prefix=settings.API_V1_STR)
 
 
 @app.get("/", summary="Root Endpoint Redirect/Welcome")
