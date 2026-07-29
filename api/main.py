@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from celery import Celery
 
 from api.config import settings
+from api.logging_config import setup_logging, logger
 from api.routers import (
     health,
     auth,
@@ -15,7 +16,9 @@ from api.routers import (
     routes,
     telemetry,
     maintenance,
+    ml,
 )
+from ml.service import ml_service
 
 # Celery Application Instance Definition
 celery_app = Celery(
@@ -87,6 +90,7 @@ app.include_router(orders.router, prefix=settings.API_V1_STR)
 app.include_router(routes.router, prefix=settings.API_V1_STR)
 app.include_router(telemetry.router, prefix=settings.API_V1_STR)
 app.include_router(maintenance.router, prefix=settings.API_V1_STR)
+app.include_router(ml.router, prefix=settings.API_V1_STR)
 
 
 @app.get("/", summary="Root Endpoint Redirect/Welcome")

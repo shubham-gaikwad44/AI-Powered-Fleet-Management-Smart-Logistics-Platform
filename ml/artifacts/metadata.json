@@ -1,0 +1,54 @@
+{
+  "trained_at": "2026-07-29T12:02:06.345491+00:00",
+  "models": {
+    "eta": {
+      "version": "v1.0.0",
+      "algorithm": "HistGradientBoostingRegressor",
+      "r2_score": 0.9888,
+      "rmse": 38.1247,
+      "features": [
+        "distance_km",
+        "avg_speed_kmh",
+        "vehicle_code",
+        "traffic_factor",
+        "hour_of_day",
+        "weather_factor"
+      ]
+    },
+    "fuel": {
+      "version": "v1.0.0",
+      "algorithm": "HistGradientBoostingRegressor",
+      "r2_score": 0.9946,
+      "rmse": 6.8089,
+      "features": [
+        "distance_km",
+        "load_weight_kg",
+        "vehicle_code",
+        "avg_speed_kmh"
+      ]
+    },
+    "maintenance": {
+      "version": "v1.0.0",
+      "algorithm": "RandomForestRegressor",
+      "r2_score": 0.8926,
+      "rmse": 0.0573,
+      "features": [
+        "odometer_km",
+        "days_since_maintenance",
+        "avg_engine_temp",
+        "avg_speed_kmh"
+      ]
+    },
+    "demand": {
+      "version": "v1.0.0",
+      "algorithm": "RandomForestRegressor",
+      "r2_score": 0.9006,
+      "rmse": 4.9218,
+      "features": [
+        "zone_code",
+        "day_of_week",
+        "hour_of_day"
+      ]
+    }
+  }
+}
