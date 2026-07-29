@@ -77,7 +77,8 @@ def require_role(allowed_roles: List[str]) -> Callable:
     Dependency factory enforcing Role-Based Access Control (RBAC).
     """
     async def role_checker(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role not in allowed_roles:
+        user_role = current_user.role.value if hasattr(current_user.role, "value") else str(current_user.role)
+        if user_role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Operation not permitted. Required role: {allowed_roles}"
@@ -85,3 +86,28 @@ def require_role(allowed_roles: List[str]) -> Callable:
         return current_user
 
     return role_checker
+
+
+def require_roles(*allowed_roles) -> Callable:
+    """
+    Dependency factory enforcing Role-Based Access Control (RBAC) with flexible arguments.
+    """
+    roles_set = set()
+    for r in allowed_roles:
+        if isinstance(r, (list, tuple, set)):
+            for item in r:
+                roles_set.add(item.value if hasattr(item, "value") else str(item))
+        else:
+            roles_set.add(r.value if hasattr(r, "value") else str(r))
+
+    async def role_checker(current_user: User = Depends(get_current_user)) -> User:
+        user_role = current_user.role.value if hasattr(current_user.role, "value") else str(current_user.role)
+        if user_role not in roles_set:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Operation not permitted. Required roles: {list(roles_set)}"
+            )
+        return current_user
+
+    return role_checker
+

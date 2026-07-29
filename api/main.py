@@ -6,8 +6,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from celery import Celery
 
 from api.config import settings
-from api.logging_config import setup_logging, logger
-from api.routers import health, auth
+from api.routers import (
+    health,
+    auth,
+    vehicles,
+    drivers,
+    orders,
+    routes,
+    telemetry,
+    maintenance,
+)
 
 # Celery Application Instance Definition
 celery_app = Celery(
@@ -73,7 +81,12 @@ async def add_process_time_header(request: Request, call_next):
 # Include Routers
 app.include_router(health.router)
 app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(health.router, prefix=settings.API_V1_STR)
+app.include_router(vehicles.router, prefix=settings.API_V1_STR)
+app.include_router(drivers.router, prefix=settings.API_V1_STR)
+app.include_router(orders.router, prefix=settings.API_V1_STR)
+app.include_router(routes.router, prefix=settings.API_V1_STR)
+app.include_router(telemetry.router, prefix=settings.API_V1_STR)
+app.include_router(maintenance.router, prefix=settings.API_V1_STR)
 
 
 @app.get("/", summary="Root Endpoint Redirect/Welcome")

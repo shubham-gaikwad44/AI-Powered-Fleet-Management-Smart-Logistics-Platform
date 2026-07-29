@@ -54,3 +54,9 @@ logs/
 
 # Streamlit
 .streamlit/config.toml
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+

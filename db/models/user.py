@@ -10,6 +10,7 @@ from db.base import Base
 
 class UserRole(str, enum.Enum):
     ADMIN = "ADMIN"
+    FLEET_MANAGER = "FLEET_MANAGER"
     DISPATCHER = "DISPATCHER"
     DRIVER = "DRIVER"
     VIEWER = "VIEWER"

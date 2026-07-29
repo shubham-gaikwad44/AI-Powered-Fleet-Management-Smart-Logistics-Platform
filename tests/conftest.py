@@ -54,3 +54,36 @@ async def async_client() -> AsyncGenerator[AsyncClient, None]:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as client:
         yield client
+
+
+@pytest.fixture
+async def admin_headers(async_client: AsyncClient) -> dict:
+    """
+    Fixture providing authorization headers for an Admin user.
+    """
+    email = "admin_test@fleet-ai.com"
+    password = "AdminPass123!"
+    await async_client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "full_name": "Admin User", "role": "ADMIN"}
+    )
+    res = await async_client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    token = res.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+async def dispatcher_headers(async_client: AsyncClient) -> dict:
+    """
+    Fixture providing authorization headers for a Dispatcher user.
+    """
+    email = "dispatcher_test@fleet-ai.com"
+    password = "DispatcherPass123!"
+    await async_client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": password, "full_name": "Dispatcher User", "role": "DISPATCHER"}
+    )
+    res = await async_client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    token = res.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
