@@ -19,8 +19,10 @@ from api.routers import (
     ml,
     optimization,
     agents,
+    rag,
 )
 from ml.service import ml_service
+from rag.service import rag_service
 
 # Celery Application Instance Definition
 celery_app = Celery(
@@ -48,6 +50,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         version=settings.VERSION,
         env=settings.ENVIRONMENT
     )
+    # Load / Warmup RAG Knowledge Base Vector Index
+    rag_service.load_initial_knowledge_base()
+    logger.info("rag_knowledge_base_loaded_successfully")
     yield
     logger.info("shutting_down_fleet_platform_backend")
 
@@ -95,6 +100,7 @@ app.include_router(maintenance.router, prefix=settings.API_V1_STR)
 app.include_router(ml.router, prefix=settings.API_V1_STR)
 app.include_router(optimization.router, prefix=settings.API_V1_STR)
 app.include_router(agents.router, prefix=settings.API_V1_STR)
+app.include_router(rag.router, prefix=settings.API_V1_STR)
 
 
 @app.get("/", summary="Root Endpoint Redirect/Welcome")
