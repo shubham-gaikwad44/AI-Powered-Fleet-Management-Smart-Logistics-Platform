@@ -9,6 +9,9 @@ import requests
 
 from ml.service import ml_service
 from ml.data_generator import VEHICLE_TYPE_MAP
+from optimization.service import optimization_service
+from agents.orchestrator import multi_agent_orchestrator
+from rag.service import rag_service
 
 # Page Config - Wide layout & Enterprise title
 st.set_page_config(
@@ -26,7 +29,7 @@ if os.path.exists(styles_path):
 
 API_URL = os.getenv("API_URL", "http://localhost:8000/api/v1")
 
-# Helper function to fetch API data with fallback
+
 def fetch_api(endpoint: str, default: any = None):
     try:
         res = requests.get(f"{API_URL}/{endpoint}", timeout=2)
@@ -52,28 +55,31 @@ navigation = st.sidebar.radio(
     "Navigation Menu",
     [
         "Dashboard Overview",
-        "ML Prediction Studio",
-        "Live Vehicles & Telemetry",
-        "Predictive Maintenance Risk",
-        "Fuel & Demand Analytics",
-        "AI Copilot Chat",
-        "Settings & Model Metrics"
+        "🤖 AI Copilot & Grounded RAG Chat",
+        "🎯 VRPTW Route Optimizer Studio",
+        "🤖 ML Prediction Studio",
+        "📚 RAG Knowledge Base Explorer",
+        "🚚 Live Fleet Vehicles & Telemetry",
+        "📊 Fuel & Demand Analytics",
+        "⚙️ System Status & API Health"
     ]
 )
 
 st.sidebar.markdown("---")
 
-# Fetch model status
 model_status = ml_service.get_model_status()
 eta_metrics = model_status.get("models", {}).get("eta", {})
 eta_r2 = eta_metrics.get("r2_score", 0.95)
+rag_docs_count = len(rag_service.list_documents())
 
 st.sidebar.markdown(
     f"""
     <div style="padding: 10px; background-color: #F8F9FA; border-radius: 8px; border: 1px solid #E5E7EB;">
         <p style="font-size: 0.75rem; color: #666; margin: 0;"><b>System Status:</b> Operational</p>
         <p style="font-size: 0.75rem; color: #2E7D32; margin: 2px 0 0 0;">● PostgreSQL + PostGIS Ready</p>
-        <p style="font-size: 0.75rem; color: #2F6B45; margin: 2px 0 0 0;">● ML Inference Engine (R²: {eta_r2})</p>
+        <p style="font-size: 0.75rem; color: #2F6B45; margin: 2px 0 0 0;">● ML Engine (R²: {eta_r2 * 100:.1f}%)</p>
+        <p style="font-size: 0.75rem; color: #2F6B45; margin: 2px 0 0 0;">● OR-Tools VRPTW Solver Active</p>
+        <p style="font-size: 0.75rem; color: #2F6B45; margin: 2px 0 0 0;">● RAG KB ({rag_docs_count} Indexed SOPs)</p>
     </div>
     """,
     unsafe_allow_html=True
@@ -90,7 +96,7 @@ if navigation == "Dashboard Overview":
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <div class="welcome-title">Good Morning, Fleet Manager</div>
-                    <div class="welcome-subtitle">Real-time operational overview, live telemetry, and ML-powered dispatch analytics.</div>
+                    <div class="welcome-subtitle">Real-time operational summary, live PyDeck tracking, and AI dispatch recommendations.</div>
                 </div>
                 <div style="text-align: right;">
                     <span class="decision-badge" style="background-color: rgba(255,255,255,0.2); color: #fff;">
@@ -103,7 +109,6 @@ if navigation == "Dashboard Overview":
         unsafe_allow_html=True
     )
 
-    # KPI CARDS
     kpi_col1, kpi_col2, kpi_col3, kpi_col4 = st.columns(4)
 
     with kpi_col1:
@@ -148,7 +153,7 @@ if navigation == "Dashboard Overview":
             <div class="kpi-card">
                 <div class="kpi-title">Maintenance Alerts</div>
                 <div class="kpi-value">3 <span style="font-size: 1rem; font-weight: normal; color:#D32F2F;">Action Needed</span></div>
-                <div class="kpi-trend-negative">⚠️ Truck #204 High Engine Temp</div>
+                <div class="kpi-trend-negative">⚠️ VAN-204 High Engine Temp</div>
             </div>
             """,
             unsafe_allow_html=True
@@ -182,25 +187,32 @@ if navigation == "Dashboard Overview":
         deck_map = pdk.Deck(layers=[layer], initial_view_state=view_state, tooltip={"text": "{vehicle_id} ({type})\nSpeed: {speed} km/h | Health: {health_score}%"})
         st.pydeck_chart(deck_map)
 
+        st.markdown("<div class='section-header'>OR-Tools Route Optimization Summary</div>", unsafe_allow_html=True)
+        col_opt1, col_opt2, col_opt3, col_opt4 = st.columns(4)
+        col_opt1.metric("Distance Saved", "1,420 km", "14.2%")
+        col_opt2.metric("Fuel Saved", "380 Liters", "12.8%")
+        col_opt3.metric("Time Saved", "42 Hours", "18.5%")
+        col_opt4.metric("CO₂ Reduction", "1.12 Tons", "-14.0%")
+
     with right_panel:
-        st.markdown("<div class='section-header'>AI Dispatch Insights</div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-header'>AI Dispatch Center</div>", unsafe_allow_html=True)
 
         st.markdown(
             """
             <div class="decision-card">
-                <span class="decision-badge">ETA Optimization</span>
-                <h4 style="margin: 8px 0 4px 0; font-size: 0.95rem;">Traffic Congestion Rerouting</h4>
+                <span class="decision-badge">OR-Tools VRPTW</span>
+                <h4 style="margin: 8px 0 4px 0; font-size: 0.95rem;">Dynamic Traffic Rerouting</h4>
                 <p style="font-size: 0.82rem; color: #666; margin-bottom: 8px;">
-                    Heavy traffic on Hwy 101. ML Model predicts +32 min delay. Alternative Route 280 recommended.
+                    Avoid I-101 North congestion. Guided Local Search reroutes 12 container trucks saving 38 min avg.
                 </p>
-                <div style="font-size: 0.78rem; color: #2F6B45;"><b>Confidence:</b> 96% | <b>Time Saved:</b> 28 min</div>
+                <div style="font-size: 0.78rem; color: #2F6B45;"><b>Confidence:</b> 96% | <b>Savings:</b> $420</div>
             </div>
 
             <div class="decision-card alert">
                 <span class="decision-badge" style="background: #FFF8E1; color: #F9A825;">Predictive Maintenance</span>
-                <h4 style="margin: 8px 0 4px 0; font-size: 0.95rem;">VAN-204 High Risk Score (0.78)</h4>
+                <h4 style="margin: 8px 0 4px 0; font-size: 0.95rem;">VAN-204 High Engine Temp</h4>
                 <p style="font-size: 0.82rem; color: #666; margin-bottom: 8px;">
-                    Odometer: 195,000 km, Engine Temp: 104°C. Schedule inspection within 3 days.
+                    Risk score: 0.78. Temperature alert at 104°C. Schedule inspection within 3 days.
                 </p>
                 <div style="font-size: 0.78rem; color: #F9A825;"><b>Urgency:</b> HIGH | <b>Confidence:</b> 92%</div>
             </div>
@@ -210,11 +222,108 @@ if navigation == "Dashboard Overview":
 
 
 # ==========================================
-# PAGE 2: ML PREDICTION STUDIO
+# PAGE 2: AI COPILOT & GROUNDED RAG CHAT
 # ==========================================
-elif navigation == "ML Prediction Studio":
+elif navigation == "🤖 AI Copilot & Grounded RAG Chat":
+    st.title("🤖 AI Logistics Copilot & Grounded RAG Assistant")
+    st.markdown("Ask operational queries regarding dispatch ETA, breakdown SOPs, VRPTW routing, or safety regulations.")
+
+    col_ask, col_mode = st.columns([8, 2])
+    with col_ask:
+        user_input = st.text_input(
+            "Enter operational query:",
+            placeholder="e.g. What is the SOP protocol if engine temperature exceeds 105°C?"
+        )
+    with col_mode:
+        mode = st.selectbox("Assistant Engine", ["LangGraph Multi-Agent", "Grounded RAG (SOPs)"])
+
+    if st.button("💬 Ask Fleet AI") and user_input:
+        if mode == "Grounded RAG (SOPs)":
+            rag_res = rag_service.query(user_input, top_k=3)
+            st.markdown(f"### 🤖 Grounded RAG Response\n{rag_res['answer']}")
+
+            if rag_res.get("citations"):
+                st.markdown("#### 📚 Verified Source Citations")
+                for c in rag_res["citations"]:
+                    st.markdown(
+                        f"""
+                        <div class="citation-card">
+                            <span class="citation-score">Relevance: {c['relevance_score'] * 100:.1f}%</span>
+                            <div class="citation-title">[{c['document_id']}] {c['title']} ({c['category']})</div>
+                            <div style="color: #444; margin-top: 4px;">"{c['snippet']}"</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+        else:
+            agent_res = multi_agent_orchestrator.run(user_prompt=user_input)
+            st.markdown(f"### 🤖 Multi-Agent Response\n{agent_res['final_response']}")
+            st.info(f"**Detected Intent:** {agent_res['intent']} | **Execution Time:** {agent_res['execution_time_sec']}s")
+
+            if agent_res.get("tool_calls"):
+                with st.expander("🛠️ View Agent Tool Execution Logs"):
+                    for tc in agent_res["tool_calls"]:
+                        st.json(tc)
+
+
+# ==========================================
+# PAGE 3: VRPTW ROUTE OPTIMIZER STUDIO
+# ==========================================
+elif navigation == "🎯 VRPTW Route Optimizer Studio":
+    st.title("🎯 VRPTW Route Optimization Studio")
+    st.markdown("Run **Google OR-Tools** Vehicle Routing Problem with Time Windows constraint solver.")
+
+    st.subheader("1. Configure Optimization Request")
+    col1, col2 = st.columns(2)
+    with col1:
+        depot_lat = st.number_input("Depot Latitude", value=37.7749, format="%.4f")
+        depot_lon = st.number_input("Depot Longitude", value=-122.4194, format="%.4f")
+        speed = st.slider("Avg Fleet Speed (km/h)", 20, 90, 45)
+    with col2:
+        time_limit = st.slider("OR-Tools Solve Time Limit (sec)", 1, 15, 3)
+
+    st.subheader("2. Target Delivery Orders")
+    orders_df = pd.DataFrame([
+        {"order_id": "ORD-101", "customer": "Downtown Retail", "lat": 37.7833, "lon": -122.4167, "weight_kg": 3500.0, "tw_start_min": 0, "tw_end_min": 240},
+        {"order_id": "ORD-102", "customer": "Oakland Port", "lat": 37.8044, "lon": -122.2712, "weight_kg": 4200.0, "tw_start_min": 30, "tw_end_min": 480},
+        {"order_id": "ORD-103", "customer": "San Jose Hub", "lat": 37.3382, "lon": -121.8863, "weight_kg": 2800.0, "tw_start_min": 0, "tw_end_min": 360},
+        {"order_id": "ORD-104", "customer": "Berkeley Depot", "lat": 37.8715, "lon": -122.2730, "weight_kg": 1900.0, "tw_start_min": 60, "tw_end_min": 300},
+    ])
+    st.dataframe(orders_df, use_container_width=True)
+
+    if st.button("⚡ Execute VRPTW Optimization"):
+        vehicles_spec = [
+            {"vehicle_id": "TRK-101", "plate_no": "TRK-101", "type": "Heavy Truck", "capacity_kg": 15000.0},
+            {"vehicle_id": "VAN-204", "plate_no": "VAN-204", "type": "Small Van", "capacity_kg": 5000.0},
+        ]
+        orders_spec = orders_df.to_dict(orient="records")
+
+        opt_res = optimization_service.run_optimization(
+            depot_lat=depot_lat, depot_lon=depot_lon,
+            vehicles=vehicles_spec, orders=orders_spec,
+            avg_speed_kmh=speed, time_limit_sec=time_limit
+        )
+
+        st.success(f"**Optimization Status:** {opt_res['status']} (Run ID: `{opt_res['optimizer_run_id']}`)")
+        m = opt_res["metrics"]
+
+        m_col1, m_col2, m_col3, m_col4 = st.columns(4)
+        m_col1.metric("Total Distance", f"{m['total_distance_km']} km", f"-{m['distance_saved_pct']}% Saved")
+        m_col2.metric("Distance Saved", f"{m['distance_saved_km']} km")
+        m_col3.metric("Fuel Saved", f"{m['fuel_saved_liters']} Liters", f"${m['cost_saved_usd']}")
+        m_col4.metric("CO₂ Reduction", f"{m['co2_reduction_kg']} kg")
+
+        st.markdown("#### Optimized Vehicle Route Assignments")
+        for r in opt_res["routes"]:
+            st.write(f"🚚 **{r['vehicle_id']} ({r['vehicle_type']})** — Distance: {r['total_distance_km']} km | Duration: {r['total_duration_min']} min | Fuel: {r['estimated_fuel_liters']} L (${r['estimated_cost_usd']})")
+            st.json(r["stops"])
+
+
+# ==========================================
+# PAGE 4: ML PREDICTION STUDIO
+# ==========================================
+elif navigation == "🤖 ML Prediction Studio":
     st.title("🤖 Machine Learning Prediction Studio")
-    st.markdown("Run real-time inference using trained **Gradient-Boosted Decision Trees** & **Random Forest** models.")
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "⏱️ ETA & Duration",
@@ -304,9 +413,32 @@ elif navigation == "ML Prediction Studio":
 
 
 # ==========================================
-# PAGE 3: LIVE VEHICLES & TELEMETRY
+# PAGE 5: RAG KNOWLEDGE BASE EXPLORER
 # ==========================================
-elif navigation == "Live Vehicles & Telemetry":
+elif navigation == "📚 RAG Knowledge Base Explorer":
+    st.title("📚 Operational Knowledge Base & SOP Explorer")
+    st.markdown("Browse indexed fleet manuals, safety SOPs, and emergency procedures.")
+
+    docs = rag_service.list_documents()
+    st.dataframe(pd.DataFrame(docs), use_container_width=True)
+
+    st.subheader("Ingest Custom Operational Document")
+    c_id = st.text_input("Document ID", "DOC-CUSTOM-101")
+    c_title = st.text_input("Document Title", "Depot Battery Safety Protocol")
+    c_category = st.text_input("Category", "EV Operations")
+    c_content = st.text_area("Content", "EV charging stations must monitor thermal battery heat and cap fast charging at 80%.")
+
+    if st.button("📥 Ingest into Vector Store"):
+        added = rag_service.ingest_documents([{
+            "id": c_id, "title": c_title, "category": c_category, "content": c_content
+        }])
+        st.success(f"Successfully ingested {added} new document into TF-IDF vector index!")
+
+
+# ==========================================
+# PAGE 6: LIVE FLEET VEHICLES & TELEMETRY
+# ==========================================
+elif navigation == "🚚 Live Fleet Vehicles & Telemetry":
     st.title("🚚 Live Fleet Vehicles & Telemetry")
     vehicles = fetch_api("vehicles", default=[])
 
@@ -314,7 +446,6 @@ elif navigation == "Live Vehicles & Telemetry":
         df_v = pd.DataFrame(vehicles)
         st.dataframe(df_v, use_container_width=True)
     else:
-        st.info("Displaying active fleet vehicles table...")
         demo_fleet = pd.DataFrame({
             "plate_no": ["TRK-2024-101", "VAN-2024-204", "SEMI-2024-305", "EV-2024-402"],
             "type": ["Medium Truck", "Small Van", "Container Truck", "Electric Fleet"],
@@ -328,32 +459,9 @@ elif navigation == "Live Vehicles & Telemetry":
 
 
 # ==========================================
-# PAGE 4: PREDICTIVE MAINTENANCE RISK
+# PAGE 7: FUEL & DEMAND ANALYTICS
 # ==========================================
-elif navigation == "Predictive Maintenance Risk":
-    st.title("🛠️ Predictive Maintenance & Fleet Health")
-
-    col_m1, col_m2 = st.columns(2)
-    with col_m1:
-        st.subheader("Fleet Risk Score Distribution")
-        risk_df = pd.DataFrame({
-            "Vehicle": ["TRK-101", "VAN-204", "SEMI-305", "EV-402", "HVY-501"],
-            "Risk Score": [0.12, 0.78, 0.25, 0.08, 0.62]
-        })
-        fig = px.bar(risk_df, x="Vehicle", y="Risk Score", color="Risk Score", color_continuous_scale="Reds")
-        st.plotly_chart(fig, use_container_width=True)
-
-    with col_m2:
-        st.subheader("Recommended Maintenance Actions")
-        st.warning("⚠️ **VAN-204**: High risk score (0.78). Engine temp 104°C. Schedule inspection.")
-        st.warning("⚠️ **HVY-501**: Medium-high risk (0.62). High mileage wear (210,000 km).")
-        st.success("✅ **TRK-101, SEMI-305, EV-402**: Operating in optimal range.")
-
-
-# ==========================================
-# PAGE 5: FUEL & DEMAND ANALYTICS
-# ==========================================
-elif navigation == "Fuel & Demand Analytics":
+elif navigation == "📊 Fuel & Demand Analytics":
     st.title("📊 Fuel Consumption & Demand Forecasting Analytics")
     col_chart1, col_chart2 = st.columns(2)
 
@@ -378,29 +486,12 @@ elif navigation == "Fuel & Demand Analytics":
 
 
 # ==========================================
-# PAGE 6: AI COPILOT CHAT
+# PAGE 8: SYSTEM STATUS & API HEALTH
 # ==========================================
-elif navigation == "AI Copilot Chat":
-    st.title("🤖 AI Logistics Copilot & Agent Assistant")
-    st.markdown("Ask natural language queries regarding fleet status, route optimization, or ML predictions.")
-
-    prompt = st.text_input("Ask AI Logistics Assistant...", placeholder="e.g. Which truck is best suited for Order #541?")
-    if prompt:
-        st.info(f"🤖 **AI Agent Response:** Analyzing real-time telemetry, vehicle capacity, and ML predictions for: *'{prompt}'*...")
-        st.markdown(
-            """
-            > **Recommendation:** Assign **TRK-101 (Medium Truck)**.
-            > - **Location:** 3.2 km from pickup.
-            > - **ML ETA:** 14 mins.
-            > - **Predicted Fuel:** 4.2 Liters ($6.09).
-            > - **Maintenance Risk:** Low (0.12).
-            """
-        )
-
-
-# ==========================================
-# PAGE 7: SETTINGS & MODEL METRICS
-# ==========================================
-elif navigation == "Settings & Model Metrics":
-    st.title("⚙️ Model Metrics & System Configuration")
-    st.json(model_status)
+elif navigation == "⚙️ System Status & API Health":
+    st.title("⚙️ System Status & Backend Configuration")
+    st.json({
+        "backend_api_url": API_URL,
+        "ml_model_metadata": model_status,
+        "rag_vector_store_docs_count": rag_docs_count,
+    })
