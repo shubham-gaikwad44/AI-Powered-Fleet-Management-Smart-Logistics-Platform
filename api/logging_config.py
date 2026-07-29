@@ -30,7 +30,7 @@ def setup_logging(environment: str = "development", debug: bool = True) -> None:
     )
 
     formatter = structlog.stdlib.ProcessorFormatter(
-        foreign_pre_formatter=structlog.processors.TimeStamper(fmt="iso"),
+        foreign_pre_chain=[structlog.processors.TimeStamper(fmt="iso")],
         processors=[
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
             renderer,
